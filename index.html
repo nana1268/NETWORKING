@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>شبكة متحركة ناعمة مع اسم مشع</title>
+    <!-- استدعاء مكتبة p5.js للرسم الذكي والتفاعلي -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.6.0/p5.js"></script>
+    <style>
+        /* خط رقمي حديث يناسب التصميم */
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700&family=Cairo:wght@600;800&display=swap');
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #050505;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden;
+            font-family: 'Cairo', 'Orbitron', sans-serif;
+        }
+
+        /* حاوية التصميم لمحاكاة أبعاد الصورة الأصيلة */
+        .card-container {
+            position: relative;
+            width: 380px;
+            height: 680px;
+            border: 1px solid #222;
+            background-color: #000;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.8);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            border-radius: 8px;
+        }
+
+        /* المربع العلوي المحتوي على النصوص والاسم المشع */
+        .header-box {
+            display: flex;
+            height: 160px;
+            border-bottom: 1px solid #222;
+            z-index: 10;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(5px);
+        }
+
+        .header-left {
+            width: 50%;
+            border-right: 1px solid #222;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 10px;
+        }
+
+        /* تأثير الاسم المشع المتوهج المتغير باستمرار */
+        .glowing-title {
+            color: #fff;
+            font-size: 1.5rem;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            text-align: center;
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.8),
+                         0 0 20px rgba(255, 255, 255, 0.5),
+                         0 0 30px rgba(255, 255, 255, 0.3);
+            animation: pulseGlow 2s infinite alternate;
+        }
+
+        .header-right {
+            width: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 15px;
+        }
+
+        .description {
+            color: #888;
+            font-size: 0.65rem;
+            line-height: 1.4;
+            text-align: left;
+            letter-spacing: 0.5px;
+            font-family: 'Orbitron', sans-serif;
+        }
+
+        /* منطقة الرسم الخاصة بالشبكة المتحركة */
+        #canvas-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+
+        @keyframes pulseGlow {
+            0% {
+                text-shadow: 0 0 10px rgba(255, 255, 255, 0.8), 0 0 20px rgba(255, 255, 255, 0.4);
+            }
+            100% {
+                text-shadow: 0 0 15px rgba(255, 255, 255, 0.9), 0 0 35px rgba(255, 255, 255, 0.7), 0 0 50px rgba(255, 255, 255, 0.4);
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="card-container">
+    <!-- منطقة تفاعل الماوس (الشبكة) -->
+    <div id="canvas-container"></div>
+
+    <!-- الهيكل العلوي المحاكي للصورة -->
+    <div class="header-box">
+        <div class="header-left">
+            <!-- الاسم المشع هنا (يمكنك تغييره لأي اسم تريده) -->
+            <div class="glowing-title">NETWORKING</div>
+        </div>
+        <div class="header-right">
+            <div class="description">
+                NETWORKING IS THE ART OF BUILDING CONNECTIONS THAT MOVE YOU FORWARD. IT'S THE BRIDGE BETWEEN WHERE YOU ARE AND WHERE YOU WANT TO GO.
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+let spacing = 32; // المسافة بين النقاط لتبدو متراصة ومثالية
+let targetX = 0;  // النقطة المستهدفة (الماوس الحقيقي)
+let targetY = 0;
+let easeX = 0;    // النقطة الحالية المنعّمة (التي تلاحق الماوس ببطء ومرونة)
+let easeY = 0;
+let easingSpeed = 0.08; // سرعة التنعيم (كل ما قل الرقم كل ما صارت الحركة أنعم وأبطأ)
+
+function setup() {
+    // ربط الكانفاس بداخل الحاوية المخصصة لها
+    let canvas = createCanvas(380, 680);
+    canvas.parent('canvas-container');
+    
+    // وضع البداية في منتصف التصميم تماماً
+    easeX = width / 2;
+    easeY = height / 2 + 80;
+}
+
+function draw() {
+    background(0); // خلفية سوداء نقية
+
+    // تحديث الإحداثيات المنعمة للحصول على حركة سموث جداً (Lerp)
+    if (mouseX >= 0 && mouseX <= width && mouseY >= 0 && mouseY <= height) {
+        targetX = mouseX;
+        targetY = mouseY;
+    } else {
+        // إذا خرج الماوس يعود المركز للمنتصف تلقائياً بنعومة
+        targetX = width / 2;
+        targetY = height / 2 + 100;
+    }
+    
+    easeX += (targetX - easeX) * easingSpeed;
+    easeY += (targetY - easeY) * easingSpeed;
+
+    // رسم النقاط والروابط
+    // نبدأ الرسم من أسفل الهيدر (من الارتفاع 160 بكسل إلى الأسفل)
+    for (let x = spacing / 2; x < width; x += spacing) {
+        for (let y = 160 + spacing / 2; y < height - 20; y += spacing) {
+            
+            // حساب المسافة بين النقطة الحالية ومركز الإشعاع المنعم
+            let d = dist(easeX, easeY, x, y);
+
+            // إذا كانت النقطة في نطاق التفاعل
+            if (d < 160) {
+                // التحكم في شفافية الخطوط بناءً على القرب لجعلها ناعمة التلاشي
+                let alpha = map(d, 0, 160, 240, 0);
+                stroke(255, alpha);
+                strokeWeight(1);
+                line(easeX, easeY, x, y);
+
+                // النقطة تصبح أكبر وأسطع كلما اقترب المركز منها
+                let dotSize = map(d, 0, 160, 6, 2);
+                fill(255, map(d, 0, 160, 255, 100));
+                noStroke();
+                ellipse(x, y, dotSize, dotSize);
+            } else {
+                // النقاط البعيدة تظل هادئة وثابتة وخافتة جداً
+                fill(50);
+                noStroke();
+                ellipse(x, y, 2, 2);
+            }
+        }
+    }
+
+    // رسم المركز المشع الرئيسي المنعم مع هالة توهج بسيطة خلفه
+    noStroke();
+    fill(255, 255, 255, 50);
+    ellipse(easeX, easeY, 20, 20); // هالة خارجية خفيفة
+    fill(255);
+    ellipse(easeX, easeY, 10, 10); // المركز الأبيض المكثف
+}
+</script>
+
+</body>
+</html>
